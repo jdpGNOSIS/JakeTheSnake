@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Environment
+.env
+venv/
+.venv/
+
+# Logs
+logs/*.log
+logs/*.txt
+logs/cookies/*
+logs/debug/*
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Playwright browser binaries (too large for repo)
+ms-playwright/
+
+# Tor browser bundle
+Tor Browser/
+
+# Temp
+temp/
+*.tmp

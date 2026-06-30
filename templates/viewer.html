@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-matrix">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>SNAKE_BOTNET — LIVE VIEWER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css?v=3.1">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg-primary); color: var(--text-primary); font-family: 'Share Tech Mono', monospace; font-size: 12px; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+.viewer-header { background: var(--bg-card); border-bottom: 1px solid var(--border-primary); padding: 6px 12px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.viewer-header h1 { font-size: 14px; color: var(--primary); letter-spacing: 2px; }
+.viewer-header .subtitle { color: var(--muted-text); font-size: 10px; }
+.viewer-controls { display: flex; gap: 6px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+.viewer-controls button, .viewer-controls select { background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-subtle); padding: 3px 8px; font-family: inherit; font-size: 10px; cursor: pointer; }
+.viewer-controls button:hover { border-color: var(--primary); }
+.viewer-controls button.active { border-color: var(--primary); color: var(--primary); }
+.viewer-stats { display: flex; gap: 12px; font-size: 10px; flex-shrink: 0; padding: 4px 12px; background: var(--bg-card); border-bottom: 1px solid var(--border-subtle); }
+.viewer-stats .stat { display: flex; gap: 4px; align-items: center; }
+.viewer-stats .stat .val { font-weight: 700; color: var(--primary); }
+.viewer-stats .stat .val.good { color: var(--success); }
+.viewer-stats .stat .val.bad { color: var(--danger); }
+.viewer-stats .stat .val.warn { color: var(--warning); }
+.viewer-table-wrap { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; }
+.viewer-table-wrap::-webkit-scrollbar { width: 4px; }
+.viewer-table-wrap::-webkit-scrollbar-thumb { background: var(--border-primary); }
+table.viewer-table { width: 100%; border-collapse: collapse; font-size: 11px; table-layout: fixed; }
+table.viewer-table th { position: sticky; top: 0; background: var(--bg-card); color: var(--muted-text); font-size: 9px; letter-spacing: 1px; padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--border-subtle); z-index: 10; }
+table.viewer-table td { padding: 3px 6px; border-bottom: 1px solid rgba(128,128,128,0.08); vertical-align: top; line-height: 1.3; }
+table.viewer-table tr:hover td { background: rgba(128,128,128,0.05); }
+.col-agent { width: 20%; }
+.col-type { width: 12%; }
+.col-msg { width: 53%; }
+.col-ts { width: 15%; }
+.event-start td { color: var(--primary); }
+.event-complete td { color: var(--success); }
+.event-transition td { color: var(--text-primary); }
+.event-follow_start td { color: var(--info); }
+.event-follow_ok td { color: var(--success); }
+.event-follow_error td, .event-follow_uncertain td { color: var(--warning); }
+.event-error td { color: var(--danger); }
+.event-error td:first-child { border-left: 2px solid var(--danger); }
+.event-complete td:first-child { border-left: 2px solid var(--success); }
+.badge-type { display: inline-block; padding: 1px 4px; font-size: 8px; letter-spacing: 1px; border: 1px solid currentColor; border-radius: 2px; }
+.badge-t { background: rgba(0,255,0,0.1); color: var(--success); }
+.badge-e { background: rgba(255,0,0,0.1); color: var(--danger); }
+.badge-f { background: rgba(255,255,0,0.1); color: var(--warning); }
+.badge-s { background: rgba(0,255,255,0.1); color: var(--info); }
+.badge-c { background: rgba(128,128,128,0.1); color: var(--muted-text); }
+.empty-msg { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted-text); font-size: 12px; letter-spacing: 2px; }
+.empty-msg .blink { animation: blink 1.5s infinite; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.toast-fixed { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.toast-fixed > div { background: var(--bg-card); border: 1px solid var(--border-primary); padding: 6px 12px; font-size: 10px; animation: slideIn 0.3s ease; pointer-events: auto; }
+.toast-fixed > div.toast-err { border-color: var(--danger); }
+.toast-fixed > div.toast-ok { border-color: var(--success); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="viewer-header">
+  <h1>// LIVE VIEWER</h1>
+  <span class="subtitle">SNAKE_BOTNET telemetry stream</span>
+  <div class="viewer-controls">
+    <select id="filterAgent"><option value="">ALL AGENTS</option></select>
+    <button id="btnPause" onclick="togglePause()">⏸ PAUSE</button>
+    <button id="btnAutoScroll" class="active" onclick="toggleAutoScroll()">⤓ AUTO</button>
+    <button id="btnSound" onclick="toggleSound()">♪ SND</button>
+    <button onclick="clearEvents()">✕ CLEAR</button>
+    <button onclick="window.location.href='/'" style="color:var(--primary);">⌂ C2</button>
+  </div>
+</div>
+
+<div class="viewer-stats">
+  <div class="stat">AGENTS: <span class="val" id="statAgents">0</span></div>
+  <div class="stat">OK: <span class="val good" id="statOk">0</span></div>
+  <div class="stat">FAIL: <span class="val bad" id="statFail">0</span></div>
+  <div class="stat">EVENTS: <span class="val" id="statEvents">0</span></div>
+  <div class="stat">STATE: <span class="val warn" id="statState">CONNECTING...</span></div>
+</div>
+
+<div class="viewer-table-wrap" id="tableWrap">
+  <table class="viewer-table">
+    <thead>
+      <tr>
+        <th class="col-agent">AGENT</th>
+        <th class="col-type">TYPE</th>
+        <th class="col-msg">MESSAGE</th>
+        <th class="col-ts">TIME</th>
+      </tr>
+    </thead>
+    <tbody id="eventBody"></tbody>
+  </table>
+  <div class="empty-msg" id="emptyMsg">
+    <span><span class="blink">●</span> WAITING FOR AGENT EVENTS...</span>
+  </div>
+</div>
+
+<div class="toast-fixed" id="toastContainer"></div>
+
+<script>
+const eventBody = document.getElementById('eventBody');
+const emptyMsg = document.getElementById('emptyMsg');
+const tableWrap = document.getElementById('tableWrap');
+const filterAgent = document.getElementById('filterAgent');
+const statAgents = document.getElementById('statAgents');
+const statOk = document.getElementById('statOk');
+const statFail = document.getElementById('statFail');
+const statEvents = document.getElementById('statEvents');
+const statState = document.getElementById('statState');
+
+let paused = false;
+let autoScroll = true;
+let soundEnabled = false;
+let eventCount = 0;
+let okCount = 0;
+let failCount = 0;
+let agentSet = new Set();
+let pendingEvents = [];
+let audioCtx = null;
+let es = null;
+
+function connectSSE() {
+  if (es) { es.close(); }
+  statState.textContent = 'CONNECTING...';
+  es = new EventSource('/api/events/stream');
+  es.onopen = () => { statState.textContent = 'CONNECTED'; };
+  es.onmessage = (e) => {
+    try {
+      const evt = JSON.parse(e.data);
+      pendingEvents.push(evt);
+      if (!paused) flushEvents();
+    } catch (err) { /* skip */ }
+  };
+  es.onerror = () => {
+    statState.textContent = 'RECONNECTING...';
+    setTimeout(connectSSE, 3000);
+  };
+}
+
+function flushEvents() {
+  if (paused) return;
+  const batch = pendingEvents.splice(0);
+  if (!batch.length) return;
+  for (const evt of batch) addEvent(evt);
+}
+
+function addEvent(evt) {
+  eventCount++;
+  statEvents.textContent = eventCount;
+
+  const agentId = evt.agent_id || '?';
+  const type = evt.type || '?';
+  const data = evt.data || {};
+  const ts = evt.ts || Date.now() / 1000;
+  const msg = data.message || data.error || JSON.stringify(data).slice(0, 120);
+
+  // Track agents
+  if (agentId && !agentSet.has(agentId)) {
+    agentSet.add(agentId);
+    statAgents.textContent = agentSet.size;
+    updateAgentFilter();
+  }
+
+  // Track success/fail
+  if (type === 'complete') {
+    if (data.status === 'followed' || data.status === 'account_created') okCount++;
+    else failCount++;
+    statOk.textContent = okCount;
+    statFail.textContent = failCount;
+  } else if (type === 'error') {
+    failCount++;
+    statFail.textContent = failCount;
+  }
+
+  // Sound
+  if (soundEnabled && (type === 'follow_ok' || type === 'complete' && data.follow_confirmed)) playBeep(800, 0.08);
+  if (soundEnabled && (type === 'error' || type === 'follow_error')) playBeep(200, 0.15);
+
+  // Apply filter
+  const filt = filterAgent.value;
+  if (filt && agentId !== filt) return;
+
+  const timeStr = new Date(ts * 1000).toLocaleTimeString();
+
+  const tr = document.createElement('tr');
+  tr.className = `event-${type}`;
+
+  let badge = type.slice(0, 2).toUpperCase();
+  let badgeClass = 'badge-c';
+  if (type === 'transition') badgeClass = 'badge-t';
+  else if (type === 'error') badgeClass = 'badge-e';
+  else if (type === 'follow_error' || type === 'follow_uncertain') badgeClass = 'badge-f';
+  else if (type === 'follow_ok' || type === 'complete') badgeClass = 'badge-s';
+  else if (type === 'start') badgeClass = 'badge-s';
+
+  const shortAgent = agentId.length > 20 ? agentId.slice(0, 18) + '..' : agentId;
+
+  tr.innerHTML = `
+    <td title="${agentId}">${shortAgent}</td>
+    <td><span class="badge-type ${badgeClass}">${badge}</span></td>
+    <td>${escapeHtml(msg)}</td>
+    <td>${timeStr}</td>
+  `;
+  eventBody.appendChild(tr);
+
+  // Toast for important events
+  if (type === 'error' || type === 'follow_error') {
+    showToast(`✗ ${msg}`, 'toast-err');
+  } else if (type === 'follow_ok' || type === 'complete' && data.follow_confirmed) {
+    showToast(`✓ ${msg}`, 'toast-ok');
+  }
+
+  // Limit table rows
+  while (eventBody.children.length > 500) {
+    eventBody.removeChild(eventBody.firstChild);
+  }
+
+  emptyMsg.style.display = 'none';
+
+  if (autoScroll) {
+    tableWrap.scrollTop = tableWrap.scrollHeight;
+  }
+}
+
+function togglePause() {
+  paused = !paused;
+  document.getElementById('btnPause').textContent = paused ? '▶ RESUME' : '⏸ PAUSE';
+  document.getElementById('btnPause').classList.toggle('active', paused);
+  if (!paused) flushEvents();
+}
+
+function toggleAutoScroll() {
+  autoScroll = !autoScroll;
+  document.getElementById('btnAutoScroll').classList.toggle('active', autoScroll);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('btnSound').classList.toggle('active', soundEnabled);
+  if (soundEnabled && !audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}
+
+function playBeep(freq, dur) {
+  try {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    gain.gain.value = 0.1;
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) { /* silent */ }
+}
+
+function clearEvents() {
+  eventBody.innerHTML = '';
+  emptyMsg.style.display = 'block';
+  eventCount = 0;
+  okCount = 0;
+  failCount = 0;
+  agentSet.clear();
+  statAgents.textContent = '0';
+  statOk.textContent = '0';
+  statFail.textContent = '0';
+  statEvents.textContent = '0';
+  fetch('/api/events/clear', { method: 'POST' }).catch(() => {});
+}
+
+function updateAgentFilter() {
+  const current = filterAgent.value;
+  filterAgent.innerHTML = '<option value="">ALL AGENTS</option>';
+  for (const a of [...agentSet].sort()) {
+    const opt = document.createElement('option');
+    opt.value = a;
+    opt.textContent = a.length > 30 ? a.slice(0, 28) + '..' : a;
+    filterAgent.appendChild(opt);
+  }
+  filterAgent.value = current;
+}
+
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function showToast(msg, cls) {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = cls || '';
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 4000);
+}
+
+// Load initial events
+async function loadInitial() {
+  try {
+    const r = await fetch('/api/events');
+    const d = await r.json();
+    for (const evt of (d.events || [])) pendingEvents.push(evt);
+    for (const a of (d.active_agents || [])) agentSet.add(a);
+    statAgents.textContent = agentSet.size;
+    updateAgentFilter();
+    flushEvents();
+  } catch (e) { /* silent */ }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadInitial();
+  connectSSE();
+  // Refresh agent list periodically
+  setInterval(async () => {
+    try {
+      const r = await fetch('/api/events');
+      const d = await r.json();
+      for (const a of (d.active_agents || [])) {
+        if (!agentSet.has(a)) { agentSet.add(a); statAgents.textContent = agentSet.size; }
+      }
+      updateAgentFilter();
+    } catch (e) { /* silent */ }
+  }, 10000);
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); togglePause(); }
+  });
+});
+</script>
+</body>
+</html>

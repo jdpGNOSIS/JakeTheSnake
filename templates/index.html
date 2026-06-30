@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-matrix">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>SNAKE_BOTNET v3.0 — C2 COMMAND INTERFACE</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css?v=3.1">
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- Application modules -->
+<script src="/static/js/three-background.js?v=3.1"></script>
+<script src="/static/js/notifications.js?v=3.1"></script>
+<script src="/static/js/terminal.js?v=3.1"></script>
+<script src="/static/js/command-palette.js?v=3.1"></script>
+<script src="/static/js/app.js?v=3.1"></script>
+</head>
+<body>
+
+<!-- 3D Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Main Container -->
+<div class="container" id="mainContainer">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-logo">⌂</div>
+      <div>
+        <h1>// SNAKE_BOTNET</h1>
+        <span class="version">C2 v3.0 // IG + YT MODULES</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span><span class="status-dot"></span>NODE:ACTIVE</span>
+      <span class="sig">|</span>
+      <span class="sig">SIG:JTS-2026</span>
+      <span class="sig">|</span>
+      <span class="sig" id="themeLabel">MATRIX</span>
+    </div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar" id="statusBar">
+    <div class="sb-item neutral" id="sbBrowser"><span class="sb-val">--</span>BROWSER</div>
+    <div class="sb-item neutral" id="sbProxies"><span class="sb-val">--</span>PROXIES</div>
+    <div class="sb-item neutral" id="sbWarp"><span class="sb-val">--</span>WARP/TOR</div>
+    <div class="sb-item neutral" id="sbPool"><span class="sb-val">--</span>POOL</div>
+    <div class="sb-item neutral" id="sbUptime"><span class="sb-val">00:00:00</span>UPTIME</div>
+  </div>
+
+  <!-- THEME SWITCHER -->
+  <div class="theme-switcher">
+    <div class="theme-swatch active" data-theme="matrix" title="Matrix Green" onclick="setTheme('matrix')"></div>
+    <div class="theme-swatch" data-theme="cyberpunk" title="Cyberpunk Cyan" onclick="setTheme('cyberpunk')"></div>
+    <div class="theme-swatch" data-theme="amber" title="Amber Terminal" onclick="setTheme('amber')"></div>
+    <div class="theme-swatch" data-theme="blood" title="Blood Red" onclick="setTheme('blood')"></div>
+    <div class="theme-swatch" data-theme="ice" title="Ice Cyan" onclick="setTheme('ice')"></div>
+  </div>
+
+  <!-- WIZARD NAV -->
+  <div class="wizard" id="wizard">
+    <div class="wiz-step active" data-step="welcome"><span class="step-num">1</span>INIT</div>
+    <div class="wiz-step" data-step="system"><span class="step-num">2</span>SYSCHECK</div>
+    <div class="wiz-step" data-step="proxies"><span class="step-num">3</span>PROXY</div>
+    <div class="wiz-step" data-step="farm"><span class="step-num">4</span>FARM</div>
+    <div class="wiz-step" data-step="follow"><span class="step-num">5</span>STRIKE</div>
+    <div class="wiz-step" data-step="nest"><span class="step-num">6</span>NEST</div>
+    <div class="wiz-step" data-step="viewer"><span class="step-num">7</span>VIEW</div>
+    <div class="wiz-step" data-step="advanced"><span class="step-num">8</span>ADV</div>
+  </div>
+
+  <!-- ===== PANEL: INIT ===== -->
+  <div class="panel active" id="panel-welcome">
+    <div class="card">
+      <h2>INITIALIZE COMMAND CENTER</h2>
+      <p>Botnet control interface ready. Deploy Instagram growth modules across distributed nodes. All systems awaiting command.</p>
+      <div class="status-grid">
+        <div class="status-cell neutral"><span class="val">1</span><span class="label">SYSCHECK</span></div>
+        <div class="status-cell neutral"><span class="val">2</span><span class="label">PROXY_CHAIN</span></div>
+        <div class="status-cell neutral"><span class="val">3</span><span class="label">ACCOUNT_FARM</span></div>
+        <div class="status-cell neutral"><span class="val">4</span><span class="label">FOLLOW_STRIKE</span></div>
+      </div>
+      <p style="color:var(--muted-text);">Modules loaded. Awaiting deploy command.</p>
+      <div class="btn-group">
+        <button class="btn btn-success btn-lg" onclick="goStep('system')">▶ DEPLOY</button>
+        <button class="btn btn-info" onclick="showHelp()">HELP</button>
+        <button class="btn btn-sm" onclick="cycleTheme()" style="border-color:var(--muted-text);color:var(--muted-text);">THEME</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: SYSCHECK ===== -->
+  <div class="panel" id="panel-system">
+    <div class="card">
+      <h2>SYSTEM CHECK</h2>
+      <p>Scanning environment for required modules and resources.</p>
+      <div class="status-grid" id="sysStatus">
+        <div class="status-cell neutral" id="sysBrowser"><span class="val">...</span><span class="label">BROWSER ENGINE</span></div>
+        <div class="status-cell neutral" id="sysProxies"><span class="val">...</span><span class="label">PROXY CHAIN</span></div>
+        <div class="status-cell neutral" id="sysWarp"><span class="val">...</span><span class="label">WARP / TOR</span></div>
+        <div class="status-cell neutral" id="sysPool"><span class="val">...</span><span class="label">ACCOUNT POOL</span></div>
+      </div>
+      <div id="sysNext" style="display:none;">
+        <div class="btn-group">
+          <button class="btn btn-success" onclick="goStep('proxies')">▶ CONTINUE</button>
+          <button class="btn btn-info" onclick="runSystemCheck()">⟳ RESCAN</button>
+        </div>
+      </div>
+      <div id="sysIssues" class="result-box info" style="display:none;"></div>
+      <div class="btn-group" id="sysActions">
+        <button class="btn btn-info" onclick="runSystemCheck()">⟳ SCAN NOW</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: PROXY ===== -->
+  <div class="panel" id="panel-proxies">
+    <div class="card">
+      <h2>PROXY CHAIN</h2>
+      <p>Instagram blocks datacenter IPs. Deploy WARP tunnel or inject proxies for residential routing.</p>
+
+      <div class="status-grid">
+        <div class="status-cell neutral" id="proxyStatus"><span class="val">?</span><span class="label">PROXY COUNT</span></div>
+        <div class="status-cell neutral" id="warpStatus"><span class="val">?</span><span class="label">WARP / TOR</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>Inject Proxy <span class="hint">(host:port or user:pass@host:port)</span></label>
+        <div style="display:flex;gap:4px;">
+          <input type="text" id="proxyInput" placeholder="1.2.3.4:8080" style="flex:1;">
+          <button class="btn btn-sm btn-info" onclick="addProxy()">INJECT</button>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-sm btn-warning" onclick="scrapeProxies()">SCRAPE FREE</button>
+        <button class="btn btn-sm btn-info" onclick="validateProxies()">VALIDATE</button>
+      </div>
+      <div id="proxyResult" class="result-box info" style="display:none;"></div>
+      <div class="btn-group">
+        <button class="btn btn-success" onclick="goStep('farm')">▶ PROXY READY</button>
+        <button class="btn btn-sm btn-info" onclick="goStep('system')">← BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: FARM ===== -->
+  <div class="panel" id="panel-farm">
+    <div class="card">
+      <h2>ACCOUNT FARM</h2>
+      <p>Deploy browser agents to create disposable accounts. Each farmed account can execute ~50-200 follow operations before rate-limited.</p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Platform</label>
+          <select id="farmPlatform">
+            <option value="instagram">INSTAGRAM</option>
+            <option value="youtube">YOUTUBE</option>
+            <option value="soundcloud">SOUNDCLOUD</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Count <span class="hint">(agents to deploy)</span></label>
+          <input type="number" id="farmCount" value="3" min="1" max="50">
+        </div>
+      </div>
+
+      <div class="status-grid">
+        <div class="status-cell neutral" id="farmPoolStatus"><span class="val">0</span><span class="label">POOL SIZE</span></div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-success" id="btnFarm" onclick="startFarm()">▶ DEPLOY FARM</button>
+      </div>
+      <div id="farmResult" class="result-box info" style="display:none;"></div>
+      <div class="progress-wrap" id="farmProgress">
+        <div class="progress-bar"><div class="progress-fill" id="farmProgressFill"></div></div>
+        <div class="progress-text" id="farmProgressText"></div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-success" onclick="goStep('follow')">▶ POOL READY</button>
+        <button class="btn btn-sm btn-info" onclick="goStep('proxies')">← BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: FOLLOW ===== -->
+  <div class="panel" id="panel-follow">
+    <div class="card">
+      <h2>FOLLOW STRIKE</h2>
+      <p>Execute follow/subscribe operations via private API. Each account follows 50-200 targets before rotation.</p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Platform</label>
+          <select id="followPlatform">
+            <option value="instagram">INSTAGRAM</option>
+            <option value="youtube">YOUTUBE</option>
+            <option value="soundcloud">SOUNDCLOUD</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Auto-Farm <span class="hint">(if pool empty)</span></label>
+          <input type="number" id="followFarmCount" value="2" min="0" max="10">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Targets <span class="hint">(comma-separated, max 50)</span></label>
+        <textarea id="followTargets" rows="3" placeholder="elonmusk, cristiano, zuck"></textarea>
+      </div>
+
+      <div class="status-grid" id="followStatus">
+        <div class="status-cell neutral" id="followPoolStatus"><span class="val">0</span><span class="label">POOL</span></div>
+        <div class="status-cell neutral" id="followTargetCount"><span class="val">0</span><span class="label">TARGETS</span></div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-danger btn-lg" id="btnFollow" onclick="startFollow()">⚡ EXECUTE STRIKE</button>
+      </div>
+      <div id="followResult" class="result-box info" style="display:none;"></div>
+      <div class="progress-wrap" id="followProgress">
+        <div class="progress-bar"><div class="progress-fill" id="followProgressFill"></div></div>
+        <div class="progress-text" id="followProgressText"></div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-sm btn-info" onclick="goStep('farm')">← BACK</button>
+        <button class="btn btn-sm btn-info" onclick="goStep('advanced')">ADV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: NEST ===== -->
+  <div class="panel" id="panel-nest">
+    <div class="card">
+      <h2>THE NEST <span class="badge-count">— AUTOMATED PRODUCTION</span></h2>
+      <p>24/7 account factory. Continuously deploys farm agents and stores credentials in the armory.</p>
+
+      <div class="card" style="border-color:var(--border-primary);">
+        <div class="card-header">
+          <h2>PRODUCTION LINE</h2>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Platform</label>
+            <select id="nestPlatform">
+              <option value="instagram">INSTAGRAM</option>
+              <option value="youtube">YOUTUBE</option>
+              <option value="soundcloud">SOUNDCLOUD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pace <span class="hint">(acc/hr)</span></label>
+            <input type="number" id="nestPace" value="3" min="1" max="60">
+          </div>
+          <div class="form-group">
+            <label>Max <span class="hint">(0 = unlimited)</span></label>
+            <input type="number" id="nestMax" value="0" min="0" max="10000">
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-success" id="btnNestStart" onclick="nestStart()">▶ BOOT NEST</button>
+          <button class="btn btn-danger" id="btnNestStop" onclick="nestStop()" style="display:none;">⏹ HALT PRODUCTION</button>
+        </div>
+      </div>
+
+      <div id="nestStatus" style="display:none;border:1px solid var(--primary);padding:10px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:var(--primary);font-weight:700;font-size:0.75em;"><span style="animation:blink 1s infinite;">●</span> PRODUCTION ACTIVE</span>
+          <span id="nestElapsed" style="color:var(--muted-text);font-size:0.65em;">00:00:00</span>
+        </div>
+        <div class="status-grid" style="margin-top:4px;">
+          <div class="status-cell good"><span class="val" id="nestCreated">0</span><span class="label">CREATED</span></div>
+          <div class="status-cell bad"><span class="val" id="nestFailed">0</span><span class="label">FAILED</span></div>
+          <div class="status-cell neutral"><span class="val" id="nestRate">0</span><span class="label">RATE/HR</span></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="nestProgressFill" style="width:0%;"></div></div>
+      </div>
+
+      <div class="card" style="border-color:var(--border-subtle);">
+        <div class="card-header">
+          <h2>ARMORY <span class="badge-count" id="armoryCount"></span></h2>
+          <div class="card-actions">
+            <button class="btn btn-sm btn-info" onclick="loadArmory()">⟳ REFRESH</button>
+            <button class="btn btn-sm btn-danger" onclick="showStrikePanel()">STRIKE</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>USER</th><th>STATUS</th><th>FOLLOWS</th><th>CK</th><th>CREATED</th><th>PLAT</th><th><input type="checkbox" id="armorySelectAll" onchange="toggleAllArmory()"></th></tr></thead>
+            <tbody id="armoryBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="armoryEmpty">&lt;EMPTY&gt; — deploy production above</div>
+      </div>
+    </div>
+
+    <div class="card" id="strikePanel" style="display:none;">
+      <h2>STRIKE COMMAND</h2>
+      <p>Selected <strong id="strikeCount">0</strong> slaves will follow targets.</p>
+      <div class="form-group">
+        <label>Targets <span class="hint">(comma-separated)</span></label>
+        <textarea id="strikeTargets" rows="3" placeholder="elonmusk, cristiano, zuck, mrbeast"></textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-danger" onclick="executeStrike()">⚡ LAUNCH</button>
+        <button class="btn btn-sm btn-info" onclick="hideStrikePanel()">ABORT</button>
+      </div>
+      <div id="strikeResult" class="result-box info" style="display:none;"></div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="strikeProgressFill"></div></div>
+        <div class="progress-text" id="strikeProgressText"></div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-sm btn-info" onclick="goStep('follow')">← BACK</button>
+      <button class="btn btn-sm btn-info" onclick="goStep('advanced')">ADV →</button>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: VIEWER ===== -->
+  <div class="panel" id="panel-viewer">
+    <div class="card">
+      <h2>LIVE VIEWER <span class="badge-count">— TELEMETRY STREAM</span></h2>
+      <p>Real-time agent telemetry. Watch every bot action as it happens.</p>
+
+      <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-success" onclick="window.open('/viewer','_blank')">▶ OPEN FULL VIEWER</button>
+        <button class="btn btn-sm btn-info" onclick="loadMiniViewer()">⟳ REFRESH</button>
+        <span style="margin-left:auto;color:var(--muted-text);font-size:0.6em;" id="miniViewerCount">0 events</span>
+      </div>
+
+      <div class="status-grid" style="margin-bottom:6px;">
+        <div class="status-cell neutral"><span class="val" id="mvActive">0</span><span class="label">AGENTS</span></div>
+        <div class="status-cell good"><span class="val" id="mvOk">0</span><span class="label">OK</span></div>
+        <div class="status-cell bad"><span class="val" id="mvFail">0</span><span class="label">FAIL</span></div>
+      </div>
+
+      <div class="table-wrap" style="max-height:300px;">
+        <table>
+          <thead><tr><th>AGENT</th><th>TYPE</th><th>MESSAGE</th><th>TIME</th></tr></thead>
+          <tbody id="miniViewerBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="miniViewerEmpty">&lt;NO EVENTS&gt; — deploy agents to see telemetry</div>
+
+      <div class="btn-group" style="margin-top:6px;">
+        <button class="btn btn-sm btn-info" onclick="goStep('nest')">← BACK</button>
+        <button class="btn btn-sm btn-info" onclick="goStep('advanced')">ADV →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: ADV ===== -->
+  <div class="panel" id="panel-advanced">
+    <div class="card">
+      <h2>ADVANCED TOOLS</h2>
+      <p>Manual control, diagnostics, and system management.</p>
+
+      <div class="btn-group">
+        <button class="btn btn-sm btn-info" onclick="showTab('slither')">DEPLOY</button>
+        <button class="btn btn-sm btn-info" onclick="showTab('schedule')">SCHEDULE</button>
+        <button class="btn btn-sm btn-info" onclick="showTab('history')">LOGS</button>
+        <button class="btn btn-sm btn-info" onclick="showTab('pool')">POOL</button>
+        <button class="btn btn-sm btn-info" onclick="showTab('proxies2')">PROXY</button>
+        <button class="btn btn-sm btn-info" onclick="showTab('emails')">EMAILS</button>
+      </div>
+
+      <div class="sub-panel" id="sub-slither" style="display:none;">
+        <h3>MANUAL DEPLOY</h3>
+        <p style="font-size:0.65em;color:var(--muted-text);margin-bottom:6px;">Legacy single-agent mode — deploys one browser agent per call.</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Platform</label>
+            <select id="advPlatform">
+              <option value="instagram">INSTAGRAM</option>
+              <option value="youtube">YOUTUBE</option>
+              <option value="soundcloud">SOUNDCLOUD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>User</label>
+            <input type="text" id="advUsername" placeholder="target username">
+          </div>
+          <div class="form-group">
+            <label>Count</label>
+            <input type="number" id="advCount" value="1" min="1" max="10">
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="advPriority">
+              <option>high</option><option selected>medium</option><option>low</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-info" onclick="releaseSnakes()">▶ EXECUTE</button>
+        <div id="advResult" class="result-box info" style="display:none;"></div>
+      </div>
+
+      <div class="sub-panel" id="sub-schedule" style="display:none;">
+        <h3>SCHEDULER</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Platform</label>
+            <select id="schedPlatform"><option>instagram</option><option>youtube</option><option>soundcloud</option></select>
+          </div>
+          <div class="form-group">
+            <label>User</label>
+            <input type="text" id="schedUsername" placeholder="target">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Count</label>
+            <input type="number" id="schedCount" value="1" min="1">
+          </div>
+          <div class="form-group">
+            <label>Interval (min)</label>
+            <input type="number" id="schedInterval" value="60" min="5">
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="schedPrio"><option>high</option><option selected>medium</option><option>low</option></select>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-success" onclick="addSchedule()">SCHEDULE</button>
+        <div id="scheduledList" style="font-size:0.6em;color:var(--muted-text);margin-top:4px;">&lt;NONE&gt;</div>
+      </div>
+
+      <div class="sub-panel" id="sub-history" style="display:none;">
+        <h3>OPERATION LOGS</h3>
+        <button class="btn btn-sm btn-info" onclick="loadHistory()">⟳ REFRESH</button>
+        <div class="table-wrap" style="max-height:200px;">
+          <table>
+            <thead><tr><th>JOB</th><th>PLATFORM</th><th>TARGET</th><th>COUNT</th><th>PRIO</th><th>STATUS</th><th>TIME</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-panel" id="sub-pool" style="display:none;">
+        <h3>ACCOUNT POOL</h3>
+        <button class="btn btn-sm btn-info" onclick="loadPool()">⟳ REFRESH</button>
+        <div id="poolStats" style="font-size:0.65em;margin:4px 0;color:var(--muted-text);"></div>
+        <div class="table-wrap" style="max-height:200px;">
+          <table>
+            <thead><tr><th>USER</th><th>STATUS</th><th>FOLLOWS</th><th>MAX</th><th>CK</th><th>CREATED</th></tr></thead>
+            <tbody id="poolBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-panel" id="sub-proxies2" style="display:none;">
+        <h3>PROXY CHAIN</h3>
+        <div id="proxyStats" style="font-size:0.65em;margin:4px 0;color:var(--muted-text);"></div>
+      </div>
+
+      <div class="sub-panel" id="sub-emails" style="display:none;">
+        <h3>EMAIL INBOXES</h3>
+        <button class="btn btn-sm btn-info" onclick="loadEmails()">⟳ REFRESH</button>
+        <div class="table-wrap" style="max-height:200px;">
+          <table>
+            <thead><tr><th>ADDRESS</th><th>PLATFORM</th><th>USER</th><th>CREATED</th><th>STATUS</th></tr></thead>
+            <tbody id="emailsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="btn-group" style="margin-top:8px;">
+        <button class="btn btn-sm btn-info" onclick="goStep('follow')">← BACK</button>
+        <button class="btn btn-sm" style="border-color:var(--muted-text);color:var(--muted-text);" onclick="goStep('welcome')">REINIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="terminal-footer">
+    <span>SNAKE_BOTNET [C2] // <span id="footerStep">STANDBY</span></span>
+    <span><span class="cursor-blink">●</span> <kbd>Ctrl+K</kbd> palette | <a href="/api/viewer" target="_blank" style="color:var(--primary);text-decoration:none;border:1px solid var(--border-subtle);padding:0 4px;">VIEWER</a></span>
+  </div>
+</div>
+
+<!-- Help Button -->
+<button id="helpBtn" onclick="showHelp()">?</button>
+
+<!-- HELP MODAL -->
+<div class="modal-overlay" id="helpModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeHelp()">×</button>
+    <h2>COMMAND REFERENCE</h2>
+
+    <h3>KEYBOARD SHORTCUTS</h3>
+    <ul>
+      <li><kbd>Ctrl+K</kbd> — Command palette</li>
+      <li><kbd>Alt+1</kbd>–<kbd>8</kbd> — Direct panel navigation</li>
+      <li><kbd>Ctrl+T</kbd> — Cycle theme</li>
+      <li><kbd>Ctrl+`</kbd> — Toggle terminal log</li>
+      <li><kbd>?</kbd> — This help</li>
+    </ul>
+
+    <h3>OPERATION SEQUENCE</h3>
+    <ol>
+      <li><strong>PROXY</strong> — Deploy WARP tunnel or inject proxies. Residential IPs required for Instagram.</li>
+      <li><strong>FARM</strong> — Bootstrap browser agents to create disposable accounts (5-15 min each).</li>
+      <li><strong>STRIKE</strong> — Execute follow operations via Instagram private API.</li>
+    </ol>
+
+    <h3>MODULES</h3>
+    <ul>
+      <li><strong>WARP</strong> — Cloudflare tunnel, free residential IPs. Install from 1.1.1.1</li>
+      <li><strong>TOR</strong> — Exit node rotation via control port 9051. Run <kbd>start_tor_daemon.cmd</kbd></li>
+      <li><strong>GOOGLE VOICE</strong> — Free US SMS. Set <kbd>GOOGLE_VOICE_EMAIL/PASSWORD</kbd> in .env</li>
+      <li><strong>AUDIO CAPTCHA</strong> — Free reCAPTCHA solving via Google Speech Recognition</li>
+    </ul>
+
+    <div class="btn-group" style="margin-top:8px;">
+      <button class="btn btn-success" onclick="closeHelp();goStep('system')">▶ BEGIN</button>
+      <button class="btn btn-info" onclick="closeHelp()">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Bootstrap: init particle BG, apply saved theme, init terminal count */
+document.addEventListener('DOMContentLoaded', () => {
+  /* Delay particle init slightly to let page settle */
+  setTimeout(() => {
+    if (typeof ParticleBackground !== 'undefined' && document.getElementById('bg-canvas')) {
+      window.particleBG.init();
+    }
+  }, 100);
+
+  /* Sync theme label */
+  const labels = ['MATRIX', 'CYBERPUNK', 'AMBER', 'BLOOD RED', 'ICE'];
+  const idx = THEMES.indexOf(currentTheme);
+  const tl = document.getElementById('themeLabel');
+  if (tl) tl.textContent = labels[idx] || 'MATRIX';
+
+  /* Override setTheme to update label */
+  const origSet = window.setTheme;
+  window.setTheme = function(name) {
+    origSet(name);
+    const i = THEMES.indexOf(name);
+    const el = document.getElementById('themeLabel');
+    if (el) el.textContent = labels[i] || name.toUpperCase();
+  };
+
+  window.term?.info('Press Alt+1-8 to navigate panels');
+});
+</script>
+
+</body>
+</html>
